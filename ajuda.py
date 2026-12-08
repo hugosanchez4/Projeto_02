@@ -11,6 +11,7 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
     f1_score,
+    balanced_accuracy_score,
     confusion_matrix,
 )
 from sklearn.model_selection import train_test_split
@@ -43,14 +44,19 @@ def metricas(y_true, y_pred, nome="modelo"):
     prec = precision_score(y_true, y_pred, average="weighted", zero_division=0)
     rec = recall_score(y_true, y_pred, average="weighted", zero_division=0)
     f1 = f1_score(y_true, y_pred, average="weighted", zero_division=0)
+    # macro e balanceada tratam as classes igual, a weighted esconde a classe rara
+    f1_mac = f1_score(y_true, y_pred, average="macro", zero_division=0)
+    bal = balanced_accuracy_score(y_true, y_pred)
     cm = confusion_matrix(y_true, y_pred)
     print("----", nome, "----")
     print("acuracia:", round(acc, 4))
     print("precisao:", round(prec, 4))
     print("revocacao:", round(rec, 4))
     print("f1:", round(f1, 4))
+    print("f1 macro:", round(f1_mac, 4))
+    print("acuracia balanceada:", round(bal, 4))
     print("matriz confusao:\n", cm)
-    return {"modelo": nome, "acc": acc, "prec": prec, "rec": rec, "f1": f1, "cm": cm}
+    return {"modelo": nome, "acc": acc, "prec": prec, "rec": rec, "f1": f1, "f1_macro": f1_mac, "bal_acc": bal, "cm": cm}
 
 
 def plot_matriz_hatch(cm, labels, titulo, saida):
