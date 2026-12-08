@@ -8,7 +8,6 @@ matplotlib.use("Agg")
 import pandas as pd
 from plotnine import ggplot, aes, geom_line, geom_point, theme_bw, labs, scale_color_manual, ylim
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import RandomizedSearchCV
 
 import ajuda
 
@@ -26,21 +25,7 @@ def roda_floresta(nome_dados, X, y, labels):
     X_tr, X_te, y_tr, y_te = ajuda.split_padrao(X, y)
     print("treino", X_tr.shape[0], "teste", X_te.shape[0])
 
-    param = {
-        "n_estimators": [50, 100, 200, 300],
-        "max_depth": [4, 8, 12, 16, None],
-        "max_features": ["sqrt", "log2", 0.5],
-        "min_samples_leaf": [1, 2, 5, 10],
-    }
-    busca = RandomizedSearchCV(
-        RandomForestClassifier(random_state=7, n_jobs=1),
-        param,
-        n_iter=12,
-        cv=3,
-        scoring="f1_weighted",
-        random_state=7,
-        n_jobs=-1,
-    )
+    busca = ajuda.modelos()["Floresta"]
     t0 = time.perf_counter()
     busca.fit(X_tr, y_tr)
     tempo = time.perf_counter() - t0

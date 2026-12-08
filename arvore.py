@@ -8,8 +8,7 @@ import matplotlib
 matplotlib.use("Agg")
 import pandas as pd
 import matplotlib.pyplot as plt
-from sklearn.tree import DecisionTreeClassifier, plot_tree
-from sklearn.model_selection import GridSearchCV
+from sklearn.tree import plot_tree
 
 import ajuda
 
@@ -24,18 +23,7 @@ def roda_arvore(nome_dados, X, y, labels):
     X_tr, X_te, y_tr, y_te = ajuda.split_padrao(X, y)
     print("treino", X_tr.shape[0], "teste", X_te.shape[0])
 
-    param = {
-        "criterion": ["gini", "entropy"],
-        "max_depth": [2, 4, 6, 8, 12, None],
-        "min_samples_leaf": [1, 5, 20],
-    }
-    grid = GridSearchCV(
-        DecisionTreeClassifier(random_state=7),
-        param,
-        cv=3,
-        scoring="f1_weighted",
-        n_jobs=-1,
-    )
+    grid = ajuda.modelos()["Arvore"]
     t0 = time.perf_counter()
     grid.fit(X_tr, y_tr)
     tempo = time.perf_counter() - t0

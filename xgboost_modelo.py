@@ -4,8 +4,6 @@
 import os
 import time
 import pandas as pd
-from xgboost import XGBClassifier
-from sklearn.model_selection import RandomizedSearchCV
 
 import ajuda
 
@@ -20,29 +18,7 @@ def roda_xgb(nome_dados, X, y, labels):
     X_tr, X_te, y_tr, y_te = ajuda.split_padrao(X, y)
     print("treino", X_tr.shape[0], "teste", X_te.shape[0])
 
-    param = {
-        "n_estimators": [50, 100, 200, 300],
-        "learning_rate": [0.03, 0.1, 0.2],
-        "max_depth": [3, 4, 6, 8],
-        "subsample": [0.6, 0.8, 1.0],
-    }
-    base = XGBClassifier(
-        objective="binary:logistic",
-        eval_metric="logloss",
-        tree_method="hist",
-        random_state=7,
-        n_jobs=1,
-        verbosity=0,
-    )
-    busca = RandomizedSearchCV(
-        base,
-        param,
-        n_iter=12,
-        cv=3,
-        scoring="f1_weighted",
-        random_state=7,
-        n_jobs=-1,
-    )
+    busca = ajuda.modelos()["XGBoost"]
     t0 = time.perf_counter()
     busca.fit(X_tr, y_tr)
     tempo = time.perf_counter() - t0

@@ -148,3 +148,59 @@ def plot_circulo_confusao(cm, labels, titulo, saida):
     fig.savefig(saida, dpi=120, bbox_inches="tight")
     plt.close(fig)
     print("salvei", saida)
+
+
+def modelos():
+    # buscas usadas nos scripts de cada metodo e na robustez, num lugar so
+    from sklearn.tree import DecisionTreeClassifier
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
+    from xgboost import XGBClassifier
+
+    arvore = GridSearchCV(
+        DecisionTreeClassifier(random_state=7),
+        {
+            "criterion": ["gini", "entropy"],
+            "max_depth": [2, 4, 6, 8, 12, None],
+            "min_samples_leaf": [1, 5, 20],
+        },
+        cv=3,
+        scoring="f1_weighted",
+        n_jobs=-1,
+    )
+    floresta = RandomizedSearchCV(
+        RandomForestClassifier(random_state=7, n_jobs=1),
+        {
+            "n_estimators": [50, 100, 200, 300],
+            "max_depth": [4, 8, 12, 16, None],
+            "max_features": ["sqrt", "log2", 0.5],
+            "min_samples_leaf": [1, 2, 5, 10],
+        },
+        n_iter=12,
+        cv=3,
+        scoring="f1_weighted",
+        random_state=7,
+        n_jobs=-1,
+    )
+    xgb = RandomizedSearchCV(
+        XGBClassifier(
+            objective="binary:logistic",
+            eval_metric="logloss",
+            tree_method="hist",
+            random_state=7,
+            n_jobs=1,
+            verbosity=0,
+        ),
+        {
+            "n_estimators": [50, 100, 200, 300],
+            "learning_rate": [0.03, 0.1, 0.2],
+            "max_depth": [3, 4, 6, 8],
+            "subsample": [0.6, 0.8, 1.0],
+        },
+        n_iter=12,
+        cv=3,
+        scoring="f1_weighted",
+        random_state=7,
+        n_jobs=-1,
+    )
+    return {"Arvore": arvore, "Floresta": floresta, "XGBoost": xgb}
