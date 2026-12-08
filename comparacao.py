@@ -5,6 +5,7 @@ import os
 import matplotlib
 matplotlib.use("Agg")
 import pandas as pd
+from sklearn.dummy import DummyClassifier
 from plotnine import (
     ggplot,
     aes,
@@ -45,8 +46,19 @@ treino = tudo[tudo["split"] == "treino"][["dataset", "metodo", "f1", "tempo_s"]]
 tab = teste.merge(treino, on=["dataset", "metodo", "tempo_s"])
 tab["gap_f1"] = tab["f1_treino"] - tab["f1"]
 tab = tab.sort_values(["dataset", "metodo"])
-tab.to_csv("resultados/comparacao.csv", index=False)
-print(tab[["dataset", "metodo", "f1_treino", "f1", "gap_f1", "tempo_s"]].to_string(index=False))
+
+# baseline: sempre chuta a classe mais comum. so entra na tabela, nao no grafico
+base = []
+for ds, (X, y) in {"cdc": ajuda.carregar_cdc()[:2], "pumpkin": ajuda.carregar_pumpkin()[:2]}.items():
+    X_tr, X_te, y_tr, y_te = ajuda.split_padrao(X, y)
+    d = DummyClassifier(strategy="most_frequent").fit(X_tr, y_tr)
+    m = ajuda.sem_cm(ajuda.metricas(y_te, d.predict(X_te), f"baseline_{ds}"))
+    m.update(dataset=ds, metodo="Baseline", split="teste")
+    m["f1_treino"] = ajuda.metricas(y_tr, d.predict(X_tr), f"baseline_treino_{ds}")["f1"]
+    base.append(m)
+tab_csv = pd.concat([tab, pd.DataFrame(base)], ignore_index=True).sort_values(["dataset", "metodo"])
+tab_csv.to_csv("resultados/comparacao.csv", index=False)
+print(tab_csv[["dataset", "metodo", "f1_treino", "f1", "f1_macro", "bal_acc"]].to_string(index=False))
 
 longo = tab.melt(
     id_vars=["dataset", "metodo"],
