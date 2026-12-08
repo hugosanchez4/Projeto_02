@@ -151,7 +151,7 @@ def plot_circulo_confusao(cm, labels, titulo, saida):
 
 
 def modelos():
-    # buscas usadas nos scripts de cada metodo e na robustez, num lugar so
+    # buscas usadas nos scripts de cada metodo e em melhorias.py, num lugar so
     from sklearn.tree import DecisionTreeClassifier
     from sklearn.ensemble import RandomForestClassifier
     from sklearn.model_selection import GridSearchCV, RandomizedSearchCV

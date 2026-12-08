@@ -20,5 +20,6 @@ python arvore.py
 python floresta.py
 python xgboost_modelo.py
 python comparacao.py
+python melhorias.py   # ~4 min, outras seeds e ruido no teste
 
 figuras/ e resultados/ saem depois de rodar
